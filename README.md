@@ -2,6 +2,8 @@
 
 **Intelligent Loan Risk Assessment & Decision Support Platform**
 
+**Live Demo:** https://loanshield-ilkk.onrender.com
+
 ## Overview
 
 LoanShield is a web-based application built with Python and Flask that helps users evaluate loan applications through machine learning.
