@@ -1,0 +1,33 @@
+{
+    "Best Model Name": "XGBoost",
+    "Train Accuracy": 0.9878,
+    "Test Accuracy": 0.7561,
+    "Precision": 0.75,
+    "Recall": 0.9375,
+    "F1 Score": 0.8333,
+    "ROC-AUC Score": 0.7491,
+    "Total Features": 20,
+    "Feature Names": [
+        "ApplicantIncome",
+        "CoapplicantIncome",
+        "LoanAmount",
+        "Loan_Amount_Term",
+        "Credit_History",
+        "Gender_Female",
+        "Gender_Male",
+        "Married_No",
+        "Married_Yes",
+        "Dependents_0",
+        "Dependents_1",
+        "Dependents_2",
+        "Dependents_3+",
+        "Education_Graduate",
+        "Education_Not Graduate",
+        "Self_Employed_No",
+        "Self_Employed_Yes",
+        "Property_Area_Rural",
+        "Property_Area_Semiurban",
+        "Property_Area_Urban"
+    ],
+    "Timestamp": "2026-07-03T15:31:21"
+}

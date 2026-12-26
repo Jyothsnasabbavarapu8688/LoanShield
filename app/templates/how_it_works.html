@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}LoanShield — How It Works{% endblock %}
+
+{% block content %}
+{% set deployed = model_info.get('deployed_model', {}) %}
+{% set ds = model_info.get('dataset', {}) %}
+
+<div class="ls-page-header">
+  <div class="container">
+    <span class="ls-eyebrow"><i class="fa-solid fa-diagram-project"></i> Architecture Overview</span>
+    <h1>How LoanShield Works</h1>
+    <p>An overview of the screening pipeline, exact TreeSHAP explainability layer, technology stack, and responsible-use boundaries.</p>
+  </div>
+</div>
+
+<section class="ls-section-tight">
+  <div class="container" style="max-width: 1040px;">
+    <div class="ls-card mb-4">
+      <div class="ls-section-kicker">01 · Overview</div>
+      <h2 class="h4 fw-bold mb-2">What is LoanShield?</h2>
+      <p class="text-muted mb-3" style="max-width: 74ch;">
+        LoanShield is a loan risk screening platform that replaces opaque approve/reject predictions with structured, explainable evaluations. It combines an XGBoost classifier with exact TreeSHAP feature attribution, configurable risk tiers, affordability ratios, and what-if scenario testing.
+      </p>
+      <div class="row g-3 small">
+        <div class="col-md-4">
+          <strong class="d-block text-dark mb-1">Problem Addressed</strong>
+          <span class="text-muted">Simple loan predictors hide the reasoning behind outputs and blur model scores with lender decisions.</span>
+        </div>
+        <div class="col-md-4">
+          <strong class="d-block text-dark mb-1">Screening Support</strong>
+          <span class="text-muted">Evaluates 11 applicant inputs across income, loan size, term, and credit history with transparent financial ratios.</span>
+        </div>
+        <div class="col-md-4">
+          <strong class="d-block text-dark mb-1">Why Explainability Matters</strong>
+          <span class="text-muted">Credit screening demands clarity — exact attributions show which features increased or lowered estimated risk.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ls-card mb-4">
+      <div class="ls-section-kicker">02 · Pipeline</div>
+      <h2 class="h4 fw-bold mb-3">How the Screening Pipeline Works</h2>
+      <div class="ls-flow-wrap">
+        <div class="ls-flow-row">
+          <div class="ls-flow-node"><strong>Applicant Input</strong><span>11 raw fields</span></div>
+          <i class="fa-solid fa-arrow-right ls-flow-arrow"></i>
+          <div class="ls-flow-node"><strong>Input Validation</strong><span>Server rules</span></div>
+          <i class="fa-solid fa-arrow-right ls-flow-arrow"></i>
+          <div class="ls-flow-node"><strong>Preprocessing</strong><span>20 features + scaler</span></div>
+          <i class="fa-solid fa-arrow-right ls-flow-arrow"></i>
+          <div class="ls-flow-node ls-flow-accent"><strong>XGBoost Model</strong><span>best_model.pkl</span></div>
+        </div>
+        <div class="ls-flow-connector"><i class="fa-solid fa-arrow-down"></i></div>
+        <div class="ls-flow-row">
+          <div class="ls-flow-node"><strong>Prediction Score</strong><span>Estimated score</span></div>
+          <i class="fa-solid fa-arrow-right ls-flow-arrow"></i>
+          <div class="ls-flow-node ls-flow-shield"><strong>Risk Tier</strong><span>Low / Med / High</span></div>
+          <i class="fa-solid fa-arrow-right ls-flow-arrow"></i>
+          <div class="ls-flow-node ls-flow-accent"><strong>TreeSHAP</strong><span>Exact log-odds</span></div>
+          <i class="fa-solid fa-arrow-right ls-flow-arrow"></i>
+          <div class="ls-flow-node"><strong>PDF Report</strong><span>Web + 2-page PDF</span></div>
+        </div>
+        <div class="ls-flow-branch">
+          <span class="ls-flow-branch-pill">
+            <i class="fa-solid fa-database me-1"></i>
+            <strong>Local Persistence:</strong> Assessments, scores, active/pending loan details, and TreeSHAP values are stored in SQLite (<code>data/loanshield.db</code>, WAL mode).
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ls-card mb-4">
+      <div class="ls-section-kicker">03 · Core Capabilities</div>
+      <h2 class="h4 fw-bold mb-3">Three Pillars Behind Each Screening</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="ls-pillar">
+            <i class="fa-solid fa-microchip ls-pillar-icon"></i>
+            <h3 class="h6 fw-bold mb-1">Machine Learning</h3>
+            <p class="small text-muted mb-2">
+              Evaluated 6 classifiers on {{ ds.get('rows', 614) }} records using 5-fold stratified CV and Platt calibration. Preserves the active {{ deployed.get('algorithm', 'XGBoost') }} artifact ({{ deployed.get('total_features', 20) }} encoded features).
+            </p>
+            <a href="{{ url_for('dashboard') }}" class="small fw-semibold text-decoration-none">View summary &rarr;</a>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="ls-pillar">
+            <i class="fa-solid fa-magnifying-glass-chart ls-pillar-icon shield"></i>
+            <h3 class="h6 fw-bold mb-1">Explainable AI</h3>
+            <p class="small text-muted mb-2">
+              Computes exact TreeSHAP values via XGBoost's native <code>pred_contribs</code> so positive and negative feature impacts sum precisely to the model's log-odds margin.
+            </p>
+            <a href="{{ url_for('predict_form') }}" class="small fw-semibold text-decoration-none">Run an assessment &rarr;</a>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="ls-pillar">
+            <i class="fa-solid fa-sliders ls-pillar-icon"></i>
+            <h3 class="h6 fw-bold mb-1">Scenario Simulation</h3>
+            <p class="small text-muted mb-2">
+              Compare an original application against modified income, loan amount, or term using the same model pipeline without retraining or changing unrelated inputs.
+            </p>
+            <a href="{{ url_for('scenario_lab') }}" class="small fw-semibold text-decoration-none">Open Scenario Lab &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ls-card mb-4">
+      <div class="ls-section-kicker">04 · Technology Stack</div>
+      <h2 class="h4 fw-bold mb-3">Technology Stack</h2>
+      <div class="row g-3 small">
+        <div class="col-sm-6 col-lg-3">
+          <div class="ls-stack-item"><strong>Frontend</strong><span>HTML5, Jinja2, CSS3, Bootstrap 5, JS, Chart.js 4</span></div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="ls-stack-item"><strong>Backend</strong><span>Python 3.11+, Flask 3, Gunicorn</span></div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="ls-stack-item"><strong>Machine Learning</strong><span>XGBoost, scikit-learn, Pandas, NumPy, SciPy, Joblib</span></div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="ls-stack-item"><strong>Explainable AI</strong><span>XGBoost Native Exact TreeSHAP</span></div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+          <div class="ls-stack-item"><strong>Database</strong><span>SQLite3 (WAL mode, indexed queries)</span></div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+          <div class="ls-stack-item"><strong>Reporting</strong><span>ReportLab PDF + Vector Charts</span></div>
+        </div>
+        <div class="col-sm-12 col-lg-4">
+          <div class="ls-stack-item"><strong>Deployment Ready</strong><span>Render Blueprint, Procfile, Gunicorn</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ls-disclaimer-box">
+      <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-start">
+        <div>
+          <strong class="d-block mb-2"><i class="fa-solid fa-shield-halved me-1"></i> 05 · Responsible Use &amp; Limitations</strong>
+          <ul class="mb-0 ps-3 small" style="line-height: 1.65;">
+            <li>All predictions and percentages are <strong>model estimates</strong>, not guaranteed bank probabilities.</li>
+            <li>LoanShield does <strong>not</strong> represent a lender's underwriting policy or guarantee approval/rejection.</li>
+            <li>Model reliability reflects historical dataset patterns (<code>n={{ ds.get('rows', 614) }}</code>) and exhibits overfitting variance on the baseline artifact.</li>
+            <li>Actual lending decisions always require formal income verification, credit bureau checks, and human underwriting review.</li>
+          </ul>
+        </div>
+        <a href="{{ url_for('predict_form') }}" class="ls-btn-primary ls-btn-sm flex-shrink-0">Assess Loan</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

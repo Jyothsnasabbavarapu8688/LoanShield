@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% block title %}LoanShield — Assess Loan Application{% endblock %}
+{% block extra_head %}
+<script defer src="{{ url_for('static', filename='js/predict.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="ls-page-header">
+  <div class="container">
+    <span class="ls-eyebrow"><i class="fa-solid fa-file-signature"></i> Application Assessment</span>
+    <h1>Loan Risk Assessment</h1>
+    <p>Enter applicant and financial details in Indian Rupees (₹) to view an estimated result, risk level, live EMI estimate, and a downloadable PDF report.</p>
+  </div>
+</div>
+
+<section class="ls-section-tight">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="alert alert-danger d-none" id="validationSummary" role="alert" aria-live="polite"></div>
+
+        <form id="predictForm" action="{{ url_for('predict_loan') }}" method="post" novalidate autocomplete="off">
+          <input type="hidden" name="LoanAmountUnit" value="rupees">
+
+          <!-- Section 1: Applicant Profile -->
+          <div class="ls-form-section">
+            <div class="ls-form-section-title">
+              <span class="ls-form-step-badge">1</span>
+              <h3>Applicant Profile &amp; Contact</h3>
+              <small>Basic details + optional contact info</small>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="ApplicantName">Applicant Name <span class="text-muted fw-normal">(Optional)</span></label>
+                <input type="text" class="form-control" id="ApplicantName" name="ApplicantName" placeholder="e.g., Rahul Sharma">
+                <div class="invalid-feedback">Please enter a valid name.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="EmailAddress">Email Address <span class="text-muted fw-normal">(Optional)</span></label>
+                <input type="email" class="form-control" id="EmailAddress" name="EmailAddress" placeholder="e.g., applicant@example.com">
+                <div class="invalid-feedback">Please enter a valid email address.</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="PhoneNumber">Phone <span class="text-muted fw-normal">(Optional)</span></label>
+                <input type="tel" class="form-control" id="PhoneNumber" name="PhoneNumber" placeholder="10-digit number" inputmode="numeric">
+                <div class="invalid-feedback">Enter a valid 10-digit phone number.</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="Age">Age <span class="text-muted fw-normal">(Optional)</span></label>
+                <input type="number" class="form-control" id="Age" name="Age" min="18" max="80" step="1" placeholder="e.g., 32">
+                <div class="invalid-feedback">Age must be between 18 and 80.</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="Gender">Gender <span class="req">*</span></label>
+                <select class="form-select" id="Gender" name="Gender" required>
+                  <option value="" selected disabled>Select...</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+                <div class="invalid-feedback">Please select gender.</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="Married">Marital Status <span class="req">*</span></label>
+                <select class="form-select" id="Married" name="Married" required>
+                  <option value="" selected disabled>Select...</option>
+                  <option value="Yes">Married</option>
+                  <option value="No">Not Married</option>
+                </select>
+                <div class="invalid-feedback">Please select marital status.</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="Dependents">Dependents <span class="req">*</span></label>
+                <select class="form-select" id="Dependents" name="Dependents" required>
+                  <option value="" selected disabled>Select...</option>
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3+">3+</option>
+                </select>
+                <div class="invalid-feedback">Please select dependents.</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="Education">Education <span class="req">*</span></label>
+                <select class="form-select" id="Education" name="Education" required>
+                  <option value="" selected disabled>Select...</option>
+                  <option value="Graduate">Graduate</option>
+                  <option value="Not Graduate">Not Graduate</option>
+                </select>
+                <div class="invalid-feedback">Please select education.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="Self_Employed">Self Employed <span class="req">*</span></label>
+                <select class="form-select" id="Self_Employed" name="Self_Employed" required>
+                  <option value="" selected disabled>Select...</option>
+                  <option value="No">No (Salaried / Other)</option>
+                  <option value="Yes">Yes (Self-Employed)</option>
+                </select>
+                <div class="invalid-feedback">Please select employment status.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="Property_Area">Property Area <span class="req">*</span></label>
+                <select class="form-select" id="Property_Area" name="Property_Area" required>
+                  <option value="" selected disabled>Select...</option>
+                  <option value="Urban">Urban</option>
+                  <option value="Semiurban">Semiurban</option>
+                  <option value="Rural">Rural</option>
+                </select>
+                <div class="invalid-feedback">Please select property area.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Financial Parameters -->
+          <div class="ls-form-section">
+            <div class="ls-form-section-title">
+              <span class="ls-form-step-badge">2</span>
+              <h3>Financial &amp; Credit Details</h3>
+              <small>Amounts formatted in Indian Rupees (₹)</small>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="ApplicantIncome">Applicant Monthly Income <span class="req">*</span>
+                  <i class="fa-solid fa-circle-question ls-help-icon" data-bs-toggle="tooltip" title="Enter monthly income in ₹. Commas format automatically as you type."></i>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text ls-inr-prefix">₹</span>
+                  <input type="text" class="form-control mono ls-inr-input" id="ApplicantIncome" name="ApplicantIncome" inputmode="numeric" placeholder="e.g., 5,500" required>
+                  <div class="invalid-feedback">Applicant income must be greater than zero.</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="CoapplicantIncome">Co-applicant Monthly Income <span class="req">*</span>
+                  <i class="fa-solid fa-circle-question ls-help-icon" data-bs-toggle="tooltip" title="Enter 0 if there is no co-applicant income."></i>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text ls-inr-prefix">₹</span>
+                  <input type="text" class="form-control mono ls-inr-input" id="CoapplicantIncome" name="CoapplicantIncome" inputmode="numeric" placeholder="e.g., 1,500" value="0" required>
+                  <div class="invalid-feedback">Co-applicant income must be 0 or greater.</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="LoanAmount">Requested Loan Amount <span class="req">*</span>
+                  <i class="fa-solid fa-circle-question ls-help-icon" data-bs-toggle="tooltip" title="Enter the full loan amount in Rupees (e.g., ₹2,00,000). Converted automatically before scoring."></i>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text ls-inr-prefix">₹</span>
+                  <input type="text" class="form-control mono ls-inr-input" id="LoanAmount" name="LoanAmount" inputmode="numeric" placeholder="e.g., 2,00,000" required>
+                  <div class="invalid-feedback">Enter a loan amount of at least ₹1,000.</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="Loan_Amount_Term">Repayment Term (Months) <span class="req">*</span></label>
+                <select class="form-select mono" id="Loan_Amount_Term" name="Loan_Amount_Term" required>
+                  <option value="" selected disabled>Select term...</option>
+                  <option value="36">36 Months (3 yrs)</option>
+                  <option value="60">60 Months (5 yrs)</option>
+                  <option value="120">120 Months (10 yrs)</option>
+                  <option value="180">180 Months (15 yrs)</option>
+                  <option value="240">240 Months (20 yrs)</option>
+                  <option value="300">300 Months (25 yrs)</option>
+                  <option value="360">360 Months (30 yrs)</option>
+                  <option value="480">480 Months (40 yrs)</option>
+                </select>
+                <div class="invalid-feedback">Please select a repayment term.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="ActiveLoans">Number of Active Loans
+                  <i class="fa-solid fa-circle-question ls-help-icon" data-bs-toggle="tooltip" title="Recorded as additional applicant information in your report and history. Does not alter the existing automated score."></i>
+                </label>
+                <input type="number" class="form-control mono" id="ActiveLoans" name="ActiveLoans" min="0" max="50" step="1" value="0" placeholder="0">
+                <div class="invalid-feedback">Enter a whole number between 0 and 50.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="PendingLoanApplications">Number of Pending Loan Applications
+                  <i class="fa-solid fa-circle-question ls-help-icon" data-bs-toggle="tooltip" title="Recorded as additional applicant information in your report and history. Does not alter the existing automated score."></i>
+                </label>
+                <input type="number" class="form-control mono" id="PendingLoanApplications" name="PendingLoanApplications" min="0" max="50" step="1" value="0" placeholder="0">
+                <div class="invalid-feedback">Enter a whole number between 0 and 50.</div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label d-block">Credit History <span class="req">*</span></label>
+                <div class="ls-credit-options">
+                  <div>
+                    <input class="btn-check" type="radio" name="Credit_History" id="CreditGood" value="1" required>
+                    <label class="ls-credit-tile good" for="CreditGood">
+                      <i class="fa-solid fa-circle-check text-success mt-1"></i>
+                      <div>
+                        <strong>Good Credit History</strong>
+                        <span>Prior repayments made on schedule.</span>
+                      </div>
+                    </label>
+                  </div>
+                  <div>
+                    <input class="btn-check" type="radio" name="Credit_History" id="CreditPoor" value="0" required>
+                    <label class="ls-credit-tile poor" for="CreditPoor">
+                      <i class="fa-solid fa-triangle-exclamation text-danger mt-1"></i>
+                      <div>
+                        <strong>Poor / Limited History</strong>
+                        <span>Prior repayment issues recorded.</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+                <div class="text-danger small mt-1 d-none" id="creditHistoryError">Please select a credit history status.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ls-form-section">
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" value="1" id="confirmationCheck" required>
+              <label class="form-check-label small text-muted" for="confirmationCheck">
+                I understand this assessment generates an estimated result saved to local history and does not represent a bank lending decision.
+              </label>
+              <div class="invalid-feedback">Please confirm before running the assessment.</div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <button type="submit" class="ls-btn-primary ls-btn-lg" id="predictBtn">
+                <span class="btn-text"><i class="fa-solid fa-shield-halved"></i> Run Risk Assessment</span>
+                <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="ls-btn-secondary" id="loadSampleBtn">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Fill Example
+              </button>
+              <button type="reset" class="ls-btn-secondary">Reset</button>
+            </div>
+          </div>
+
+          <!-- Hidden field syncing selected EMI rate from sidebar into form submission -->
+          <input type="hidden" id="InterestRateHidden" name="InterestRate" value="{{ default_rate_pct }}">
+        </form>
+      </div>
+
+      <!-- Sticky Live EMI Calculator Sidebar -->
+      <div class="col-lg-4">
+        <div class="position-sticky" style="top: 84px;">
+          <div class="ls-card mb-3">
+            <div class="ls-card-header">
+              <h3 class="ls-card-title"><i class="fa-solid fa-calculator"></i> Live EMI Calculator</h3>
+              <span class="ls-badge ls-badge-neutral">Illustrative</span>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label mb-1" for="InterestRateSelect">Annual Interest Rate Assumption</label>
+              <select class="form-select form-select-sm mono" id="InterestRateSelect">
+                {% for rate in rate_options %}
+                <option value="{{ rate }}" {% if rate == default_rate_pct %}selected{% endif %}>
+                  {{ "%.1f"|format(rate) }}% p.a.{% if rate == default_rate_pct %} (Default){% endif %}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="d-flex flex-column gap-2 small">
+              <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-muted">Combined Monthly Income</span>
+                <strong class="mono" id="prevTotalIncome">—</strong>
+              </div>
+              <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-muted">Loan Principal</span>
+                <strong class="mono" id="prevLoanPrincipal">—</strong>
+              </div>
+              <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-muted">Selected Rate</span>
+                <strong class="mono" id="prevRate">{{ "%.1f"|format(default_rate_pct) }}% p.a.</strong>
+              </div>
+              <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-muted">Loan-to-Annual-Income</span>
+                <strong class="mono" id="prevLti">—</strong>
+              </div>
+              <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-muted">Estimated Monthly EMI</span>
+                <strong class="mono text-dark" id="prevEmi">—</strong>
+              </div>
+              <div class="d-flex justify-content-between py-1">
+                <span class="text-muted">EMI / Monthly Income</span>
+                <strong class="mono" id="prevEmiPct">—</strong>
+              </div>
+            </div>
+            <p class="text-muted mt-3 mb-0" style="font-size:0.74rem; line-height:1.45;">
+              <i class="fa-solid fa-circle-info me-1"></i>
+              Uses the standard reducing-balance EMI formula. All rates are <strong>illustrative assumptions only</strong>, not guaranteed bank offers.
+            </p>
+          </div>
+
+          <div class="ls-card mb-3">
+            <div class="ls-card-header">
+              <h3 class="ls-card-title"><i class="fa-solid fa-scale-balanced"></i> Risk Level Guide</h3>
+            </div>
+            <div class="d-flex flex-column gap-2 small">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="ls-badge risk-low">Low Risk</span>
+                <span class="mono text-muted">Score &ge; {{ risk_low_pct }}%</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="ls-badge risk-medium">Medium Risk</span>
+                <span class="mono text-muted">{{ risk_medium_pct }}% &ndash; {{ risk_low_pct - 1 }}%</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="ls-badge risk-high">High Risk</span>
+                <span class="mono text-muted">Score &lt; {{ risk_medium_pct }}%</span>
+              </div>
+            </div>
+          </div>
+
+          <a class="ls-btn-secondary w-100" href="{{ url_for('scenario_lab') }}">
+            <i class="fa-solid fa-sliders"></i> Compare Scenarios
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ls-loading-overlay d-none" id="predictionOverlay" aria-hidden="true">
+  <div class="ls-loading-card">
+    <div class="spinner-border mb-3" style="color:var(--ls-accent);" role="status"></div>
+    <h5 class="fw-bold mb-1">Preparing Assessment</h5>
+    <p class="text-muted small mb-0">Calculating your estimated score, risk level, and monthly EMI…</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}LoanShield — Assessment Summary Dashboard{% endblock %}
+
+{% block content %}
+{% set totals = analytics.totals %}
+{% set risk = analytics.risk_distribution %}
+{% set max_bucket = (analytics.loan_distribution | map(attribute='count') | max) if analytics.loan_distribution else 0 %}
+
+<div class="ls-page-header">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+      <div>
+        <span class="ls-eyebrow"><i class="fa-solid fa-table-columns"></i> Summary Dashboard</span>
+        <h1>Assessment Summary</h1>
+        <p>Key counts, risk level totals, loan amount ranges, and recent assessments saved in your local database.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="ls-btn-ghost-dark" href="{{ url_for('scenario_lab') }}"><i class="fa-solid fa-sliders"></i> Scenario Lab</a>
+        <a class="ls-btn-primary" href="{{ url_for('predict_form') }}"><i class="fa-solid fa-plus"></i> New Assessment</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="ls-section-tight">
+  <div class="container">
+    <!-- Top Summary KPIs -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="ls-kpi-card">
+          <div class="ls-kpi-label">Total Assessed</div>
+          <div class="ls-kpi-value">{{ totals.total }}</div>
+          <div class="ls-kpi-sub">Saved locally</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ls-kpi-card">
+          <div class="ls-kpi-label">Likely Approved</div>
+          <div class="ls-kpi-value" style="color:var(--ls-low);">{{ totals.approved }}</div>
+          <div class="ls-kpi-sub">{{ totals.approval_rate }}% of assessed</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ls-kpi-card">
+          <div class="ls-kpi-label">Needs Review</div>
+          <div class="ls-kpi-value" style="color:var(--ls-high);">{{ totals.rejected }}</div>
+          <div class="ls-kpi-sub">Avg. score: {{ totals.avg_score }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ls-kpi-card">
+          <div class="ls-kpi-label">Avg. Loan Amount</div>
+          <div class="ls-kpi-value" style="font-size:1.45rem;">{% if totals.total > 0 %}{{ (totals.avg_loan_amount * 1000)|inr }}{% else %}₹0{% endif %}</div>
+          <div class="ls-kpi-sub">Avg. income: {{ totals.avg_total_income|inr }}/mo</div>
+        </div>
+      </div>
+    </div>
+
+    {% if analytics.has_data %}
+    <div class="row g-4 mb-4">
+      <!-- Risk Distribution Summary -->
+      <div class="col-lg-5">
+        <div class="ls-card h-100">
+          <div class="ls-card-header">
+            <h2 class="ls-card-title"><i class="fa-solid fa-shield-halved"></i> Risk Level Breakdown</h2>
+            <span class="ls-badge ls-badge-neutral">{{ totals.total }} total</span>
+          </div>
+          {% for label, count, fill_cls, badge_cls in [
+            ('Low Risk', risk.get('Low Risk', 0), 'ls-progress-fill-low', 'risk-low'),
+            ('Medium Risk', risk.get('Medium Risk', 0), 'ls-progress-fill-med', 'risk-medium'),
+            ('High Risk', risk.get('High Risk', 0), 'ls-progress-fill-high', 'risk-high')
+          ] %}
+          {% set pct = ((count / totals.total) * 100)|round(1) if totals.total > 0 else 0 %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1 small">
+              <span class="ls-badge {{ badge_cls }}">{{ label }}</span>
+              <span class="mono fw-semibold">{{ count }} ({{ pct }}%)</span>
+            </div>
+            <div class="ls-progress-track">
+              <div class="{{ fill_cls }}" style="width: {{ pct }}%;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Loan Amount Ranges Summary -->
+      <div class="col-lg-7">
+        <div class="ls-card h-100">
+          <div class="ls-card-header">
+            <h2 class="ls-card-title"><i class="fa-solid fa-indian-rupee-sign"></i> Loan Amount Ranges</h2>
+            <span class="ls-badge ls-badge-neutral">By Count</span>
+          </div>
+          <div class="d-flex flex-column gap-3">
+            {% for b in analytics.loan_distribution %}
+            {% set bar_w = ((b.count / max_bucket) * 100)|round(0)|int if max_bucket > 0 else 0 %}
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-1 small">
+                <span class="text-dark fw-medium">{{ b.label }}</span>
+                <span class="mono fw-semibold">{{ b.count }}</span>
+              </div>
+              <div class="ls-progress-track">
+                <div class="ls-progress-fill-accent" style="width: {{ bar_w }}%;"></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Recent Assessments -->
+      <div class="col-lg-8">
+        <div class="ls-card h-100">
+          <div class="ls-card-header">
+            <h2 class="ls-card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent Assessments</h2>
+            <a class="small fw-semibold text-decoration-none" href="{{ url_for('history_page') }}">View All &rarr;</a>
+          </div>
+          <div class="ls-table-wrap">
+            <table class="ls-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Applicant</th>
+                  <th>Loan Amount</th>
+                  <th>Risk Level</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in analytics.recent_assessments %}
+                <tr>
+                  <td class="mono small">{{ r.reference_number }}</td>
+                  <td class="small fw-semibold text-dark">{{ r.applicant_name or 'Unnamed' }}</td>
+                  <td class="mono small">{{ (r.loan_amount * 1000)|inr }}</td>
+                  <td><span class="ls-badge {% if r.risk_category == 'Low Risk' %}risk-low{% elif r.risk_category == 'Medium Risk' %}risk-medium{% else %}risk-high{% endif %}">{{ r.risk_category }}</span></td>
+                  <td class="text-end text-nowrap">
+                    <a class="small text-decoration-none fw-semibold me-2" href="{{ url_for('view_assessment', identifier=r.reference_number) }}">View</a>
+                    <a class="small text-decoration-none text-muted" href="{{ url_for('download_report_by_id', identifier=r.reference_number) }}" title="Download PDF"><i class="fa-solid fa-file-pdf"></i></a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Property Area Summary -->
+      <div class="col-lg-4">
+        <div class="ls-card h-100">
+          <div class="ls-card-header">
+            <h2 class="ls-card-title"><i class="fa-solid fa-location-dot"></i> By Property Area</h2>
+          </div>
+          <div class="ls-table-wrap">
+            <table class="ls-table">
+              <thead>
+                <tr>
+                  <th>Area</th>
+                  <th>Total</th>
+                  <th>Approved</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for a in analytics.property_area_breakdown %}
+                <tr>
+                  <td class="fw-medium text-dark">{{ a.area }}</td>
+                  <td class="mono">{{ a.total }}</td>
+                  <td class="mono">{{ a.approved }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="ls-empty-state">
+      <div class="ls-empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+      <h2 class="h5 fw-bold">No Assessments Recorded Yet</h2>
+      <p class="text-muted small mx-auto mb-3" style="max-width:46ch;">
+        Run your first loan risk assessment to see summary counts, risk level totals, loan amount ranges, and recent records here.
+      </p>
+      <a class="ls-btn-primary" href="{{ url_for('predict_form') }}"><i class="fa-solid fa-shield-halved"></i> Start First Assessment</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}LoanShield — Simple Loan Risk Assessment{% endblock %}
+
+{% block content %}
+<section class="ls-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="ls-eyebrow ls-eyebrow-shield">
+          <i class="fa-solid fa-shield-halved"></i> Loan Risk Assessment
+        </span>
+        <h1>Check Loan Readiness.<br><span class="accent">Plan With Clarity.</span></h1>
+        <p class="ls-hero-lead">
+          LoanShield helps you review a loan application before applying. Enter your basic financial details to view an estimated result, risk level, monthly EMI estimate, and a downloadable summary report.
+        </p>
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+          <a class="ls-btn-primary ls-btn-lg" href="{{ url_for('predict_form') }}">
+            Start Assessment <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <a class="ls-btn-ghost-dark ls-btn-lg" href="{{ url_for('about_page') }}">
+            About LoanShield
+          </a>
+        </div>
+
+        <div class="ls-hero-meta">
+          <div class="ls-hero-meta-item">
+            <strong>Simple Form</strong>
+            <span>Guided Inputs</span>
+          </div>
+          <div class="ls-hero-meta-item">
+            <strong>₹ INR Format</strong>
+            <span>Live EMI Preview</span>
+          </div>
+          <div class="ls-hero-meta-item">
+            <strong>3 Risk Levels</strong>
+            <span>Clear Categories</span>
+          </div>
+          <div class="ls-hero-meta-item">
+            <strong>PDF Reports</strong>
+            <span>Easy To Save</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="ls-preview-card" aria-label="How a LoanShield assessment works">
+          <div class="d-flex justify-content-between align-items-start mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+            <div>
+              <div style="font-size:0.68rem; text-transform:uppercase; letter-spacing:0.09em; color:#94a3b8;">Quick Walkthrough</div>
+              <div class="fw-bold text-white" style="font-family:var(--ls-font-display); font-size:1.05rem;">What You Receive</div>
+            </div>
+            <span class="ls-eyebrow" style="font-size:0.64rem;">ESTIMATE ONLY</span>
+          </div>
+
+          <div class="d-flex flex-column gap-3 small mb-3">
+            <div class="d-flex align-items-start gap-3">
+              <span class="ls-step-pill">1</span>
+              <div>
+                <div class="fw-semibold text-white">Estimated Result</div>
+                <div style="color:#cbd5e1;">See whether the application looks favorable or may need closer review.</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-start gap-3">
+              <span class="ls-step-pill">2</span>
+              <div>
+                <div class="fw-semibold text-white">Risk Information</div>
+                <div style="color:#cbd5e1;">Results are grouped into simple Low, Medium, or High risk bands.</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-start gap-3">
+              <span class="ls-step-pill">3</span>
+              <div>
+                <div class="fw-semibold text-white">Monthly EMI Estimate</div>
+                <div style="color:#cbd5e1;">Check affordability across different illustrative interest rates and loan terms.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-2 mt-2 pt-3 border-top border-secondary border-opacity-25 text-center">
+            <div class="col-4">
+              <div class="p-2 rounded" style="background:rgba(5,150,105,0.16); border:1px solid rgba(52,211,153,0.3);">
+                <div style="font-size:0.62rem; color:#6ee7b7; text-transform:uppercase; font-weight:600;">Low Risk</div>
+                <div class="mono fw-bold text-white" style="font-size:0.84rem;">&ge; {{ risk_low_pct }}%</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded" style="background:rgba(217,119,6,0.16); border:1px solid rgba(251,191,36,0.3);">
+                <div style="font-size:0.62rem; color:#fcd34d; text-transform:uppercase; font-weight:600;">Medium</div>
+                <div class="mono fw-bold text-white" style="font-size:0.84rem;">{{ risk_medium_pct }}&ndash;{{ risk_low_pct - 1 }}%</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded" style="background:rgba(220,38,38,0.16); border:1px solid rgba(248,113,113,0.3);">
+                <div style="font-size:0.62rem; color:#fca5a5; text-transform:uppercase; font-weight:600;">High Risk</div>
+                <div class="mono fw-bold text-white" style="font-size:0.84rem;">&lt; {{ risk_medium_pct }}%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Core Features -->
+<section class="ls-section ls-section-white">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="ls-pillar h-100">
+          <i class="fa-solid fa-file-signature ls-pillar-icon shield"></i>
+          <h3 class="h6 fw-bold mb-1">Loan Assessment</h3>
+          <p class="small text-muted mb-2">Enter income, loan amount in rupees, credit history, and active or pending loan counts to start a review.</p>
+          <a href="{{ url_for('predict_form') }}" class="small fw-semibold text-decoration-none">Assess Loan &rarr;</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="ls-pillar h-100">
+          <i class="fa-solid fa-scale-balanced ls-pillar-icon"></i>
+          <h3 class="h6 fw-bold mb-1">Risk Information</h3>
+          <p class="small text-muted mb-2">Understand estimated results through clear risk bands, affordability ratios, and helpful review notes.</p>
+          <a href="{{ url_for('about_page') }}" class="small fw-semibold text-decoration-none">Learn More &rarr;</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="ls-pillar h-100">
+          <i class="fa-solid fa-sliders ls-pillar-icon"></i>
+          <h3 class="h6 fw-bold mb-1">Scenario Comparison</h3>
+          <p class="small text-muted mb-2">Adjust income, loan amount, or repayment term to compare how changes affect your estimate.</p>
+          <a href="{{ url_for('scenario_lab') }}" class="small fw-semibold text-decoration-none">Compare Scenarios &rarr;</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="ls-pillar h-100">
+          <i class="fa-solid fa-clock-rotate-left ls-pillar-icon shield"></i>
+          <h3 class="h6 fw-bold mb-1">Assessment History</h3>
+          <p class="small text-muted mb-2">Keep past assessments saved locally so you can revisit details, search records, or download PDF summaries.</p>
+          <a href="{{ url_for('history_page') }}" class="small fw-semibold text-decoration-none">View History &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Responsible Use Strip -->
+<section class="ls-section-tight">
+  <div class="container">
+    <div class="ls-disclaimer-box d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <span>
+        <strong>Please Note:</strong> LoanShield provides estimated results for planning and review only — not actual bank decisions or loan approval guarantees.
+        {% if analytics.totals.total > 0 %}
+        Currently storing <strong>{{ analytics.totals.total }}</strong> saved assessment(s) locally.
+        {% endif %}
+      </span>
+      <a class="ls-btn-secondary ls-btn-sm flex-shrink-0" href="{{ url_for('dashboard') }}">View Summary</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

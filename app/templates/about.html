@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}LoanShield — About{% endblock %}
+
+{% block content %}
+<div class="ls-page-header">
+  <div class="container">
+    <span class="ls-eyebrow"><i class="fa-solid fa-circle-info"></i> About</span>
+    <h1>About LoanShield</h1>
+    <p>A straightforward tool designed to help you review loan applications, estimate monthly repayments, and keep records organized.</p>
+  </div>
+</div>
+
+<section class="ls-section-tight">
+  <div class="container" style="max-width: 960px;">
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="ls-card h-100">
+          <h2 class="h5 fw-bold mb-2">What LoanShield Is</h2>
+          <p class="small text-muted mb-0">
+            LoanShield is a web-based loan risk assessment application. It helps applicants and reviewers evaluate basic financial details in one place and view estimated risk information alongside practical affordability checks.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="ls-card h-100">
+          <h2 class="h5 fw-bold mb-2">Why It Was Created</h2>
+          <p class="small text-muted mb-0">
+            Applying for a loan can feel confusing when you only get a simple yes or no. LoanShield was created to make preliminary loan checks easier to understand by showing estimated monthly payments, key indicators, and clear review notes.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ls-card mb-4">
+      <h2 class="h5 fw-bold mb-3">What You Can Do With LoanShield</h2>
+      <div class="row g-3 small">
+        <div class="col-md-6">
+          <ul class="ls-list-clean">
+            <li><i class="fa-solid fa-check text-success mt-1"></i><span>Check a loan application using income, loan amount (₹), term, and credit history.</span></li>
+            <li><i class="fa-solid fa-check text-success mt-1"></i><span>Preview estimated monthly EMI across multiple illustrative interest rates.</span></li>
+            <li><i class="fa-solid fa-check text-success mt-1"></i><span>Record active loans and pending loan applications as supporting details.</span></li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <ul class="ls-list-clean">
+            <li><i class="fa-solid fa-check text-success mt-1"></i><span>Compare alternative income, loan size, and term options in the Scenario Lab.</span></li>
+            <li><i class="fa-solid fa-check text-success mt-1"></i><span>Search, review, and manage previous assessments in local history.</span></li>
+            <li><i class="fa-solid fa-check text-success mt-1"></i><span>Download clean 2-page PDF assessment reports named after the applicant.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="ls-card h-100">
+          <h2 class="h5 fw-bold mb-2">How the Assessment Process Works</h2>
+          <ol class="small text-muted ps-3 mb-0" style="line-height: 1.75;">
+            <li>Enter applicant and financial details in the Loan Assessment form.</li>
+            <li>Review the live Indian Rupee EMI estimate using your chosen illustrative rate.</li>
+            <li>Submit the form to receive an estimated result, risk level, and financial summary.</li>
+            <li>Save or revisit the record in History, compare scenarios, or download a PDF report.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="ls-card h-100">
+          <h2 class="h5 fw-bold mb-2">What the Results Mean</h2>
+          <div class="d-flex flex-column gap-2 small">
+            <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+              <span class="ls-badge risk-low">Low Risk</span>
+              <span class="text-muted">Score &ge; {{ risk_low_pct }}% · Stronger profile estimate</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+              <span class="ls-badge risk-medium">Medium Risk</span>
+              <span class="text-muted">{{ risk_medium_pct }}%&ndash;{{ risk_low_pct - 1 }}% · Closer review advised</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center py-1">
+              <span class="ls-badge risk-high">High Risk</span>
+              <span class="text-muted">Score &lt; {{ risk_medium_pct }}% · Higher estimated risk</span>
+            </div>
+          </div>
+          <p class="small text-muted mt-3 mb-0">
+            Financial indicators like loan-to-income ratio and monthly EMI burden are calculated separately to give you helpful planning context.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ls-disclaimer-box d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <span>
+        <strong>Important Notice:</strong> All predictions, scores, and interest-rate EMI figures in LoanShield are <strong>estimates only</strong> — they are not actual bank approval decisions, loan offers, or financial advice. Always verify terms directly with your lender.
+      </span>
+      <a class="ls-btn-primary ls-btn-sm flex-shrink-0" href="{{ url_for('predict_form') }}">Assess a Loan</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
